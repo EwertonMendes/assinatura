@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Assinatura</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #e0f7fa; /* Cor de fundo mais bonita (azul claro) */
+            padding: 20px; /* Espaçamento padrão nas bordas */
+            box-sizing: border-box;
+        }
+        #canvas {
+            border: 2px solid #333; /* Borda mais suave */
+            background-color: #fff;
+            touch-action: none; /* Para melhor suporte em touch */
+            max-width: 100%; /* Responsivo */
+            width: 600px;
+            height: 200px;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px; /* Espaçamento entre botões */
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff; /* Cor azul bonita para botões */
+            color: #fff;
+            border: none;
+            border-radius: 5px; /* Bordas arredondadas */
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3; /* Efeito hover mais escuro */
+        }
+        h1 {
+            color: #333; /* Cor do título */
+        }
+
+        /* Media query para telas menores (ex: mobile) */
+        @media (max-width: 768px) {
+            #canvas {
+                width: 100%;
+                height: 150px; /* Ajusta altura para telas menores */
+            }
+            .buttons {
+                flex-direction: column; /* Empilha botões em telas muito pequenas */
+                width: 100%;
+            }
+            button {
+                width: 100%; /* Botões ocupam toda a largura */
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Desenhe sua Assinatura ou Rúbrica</h1>
+    <canvas id="canvas"></canvas>
+    <div class="buttons">
+        <button id="generateBtn">Gerar Imagem</button>
+        <button id="clearBtn">Limpar</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        // Configurações do traço
+        ctx.strokeStyle = '#000';
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2;
+
+        // Ajusta o tamanho do canvas dinamicamente
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas(); // Inicializa o tamanho
+
+        // Funções para mouse
+        canvas.addEventListener('mousedown', (e) => {
+            drawing = true;
+            [lastX, lastY] = [e.offsetX, e.offsetY];
+        });
+
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', () => drawing = false);
+        canvas.addEventListener('mouseout', () => drawing = false);
+
+        // Funções para touch (dedo)
+        canvas.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            lastX = touch.clientX - rect.left;
+            lastY = touch.clientY - rect.top;
+            drawing = true;
+            e.preventDefault();
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (drawing) {
+                const touch = e.touches[0];
+                const rect = canvas.getBoundingClientRect();
+                draw({ offsetX: touch.clientX - rect.left, offsetY: touch.clientY - rect.top });
+            }
+            e.preventDefault();
+        });
+
+        canvas.addEventListener('touchend', () => {
+            drawing = false;
+            e.preventDefault();
+        });
+
+        function draw(e) {
+            if (!drawing) return;
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.stroke();
+            [lastX, lastY] = [e.offsetX, e.offsetY];
+        }
+
+        // Botão para gerar imagem
+        document.getElementById('generateBtn').addEventListener('click', () => {
+            const dataURL = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = 'assinatura.png';
+            link.href = dataURL;
+            link.click();
+        });
+
+        // Botão para limpar o canvas
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        });
+    </script>
+</body>
+</html>
